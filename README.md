@@ -693,7 +693,7 @@ For symbols, we use these prefixes;
 
 * D is a diameter
 * R is a radius
-* P is a pitch
+* p is a pitch
 * B is a helix angle
 * m is a module
 * a is a pressure angle
@@ -704,18 +704,30 @@ For symbols, we use these prefixes;
 * x is a profile shift
 * L is a contact path length
 * E is a contact ratio
+* T is a torque
+* F is a force
+* V is a velocity
+* P is a power
+* n is an efficiency ratio
+* u is a friction coefficient
+* w is an angular velocity in rad/sec
+* N is a rotation speed in rpm
+* j is a backlash angle
+* r is a gear ratio
 
 and these suffixes;
 
 * no suffix or t for transverse parameters (in axial rotation plane)
 * n for normal parameters (in helical tooth profile plane)
-* x for axial parameters (in direction of axis of rotation).
+* x for axial parameters (in direction of axis of rotation)
+* r for radial parameters (in direction away from the axis)
 * a is addendum (tip) related
 * f is dedendum (root) related
 * b is base circle related
 * p or no suffix for pitch-circle related
 * h is helix related
 * 1,2 is for gear1,gear2
+* 12 is for a mesh from gear1 to gear2
 
 This gives values like;
 
@@ -727,13 +739,12 @@ This gives values like;
 * Rb base radius
 * Ra addendum (tip) radius
 * Rf dedendum (root) radius
-* Pt transverse pitch
-* Pb transverse base pitch
-* Pn normal pitch
-* Pbn normal base pitch
-* Pbn normal base pitch
-* Ph helix pitch length
-* Px helix axial pitch
+* pt transverse pitch
+* pb transverse base pitch
+* pn normal pitch
+* pbn normal base pitch
+* ph helix pitch length
+* px helix axial pitch
 * m is transverse module (tooth profile on the side of gear)
 * mn normal module (tooth profile as cut across the helix)
 * Lt is the transverse contact path length
@@ -755,12 +766,12 @@ And there are relationships between these values like;
 * m = D/z
 * mn = m*cos(B)
 * Bb = atan(Db/Dp*tan(B)) = atan(cos(a)*tan(B))
-* Pt = pi*Dp/z = pi*m
-* Ph = pi*Dp/tan(B)
-* Px = pi*mn*cos(an)/sin(Bb) = pi*mn/sin(B) = Pt/tan(B) = pi*m/tan(B) = Ph/z
-* Pn = Pt*cos(B)
-* Pb = pi*Db/z = pi*mn = pi*m*cos(a)
-* Pbn = pi*D*cos(a)/z = pi*mn*cos(an)
+* pt = pi*Dp/z = pi*m
+* ph = pi*Dp/tan(B)
+* px = pi*mn*cos(an)/sin(Bb) = pi*mn/sin(B) = pt/tan(B) = pi*m/tan(B) = ph/z
+* pn = pt*cos(B)
+* pb = pi*Db/z = pi*mn = pi*m*cos(a)
+* pbn = pi*D*cos(a)/z = pi*mn*cos(an)
 * an = atan(tan(a)*cos(B))
 * a = atan(tan(an)/cos(B))
 
