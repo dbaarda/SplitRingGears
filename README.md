@@ -10,49 +10,234 @@ for small/light gearboxes with very high ratios and low backlash.
 
 https://en.m.wikipedia.org/wiki/Involute_gear
 
-Involute gears have 3 primary attributes that define the gear;
+Involute gears have 3 primary attributes, and a few secondary attributes, that define the gear;
 
-1. teeth (T or z)- the number of teeth around the full circumferance.
+1. teeth (T or z): the number of teeth around the full circumferance.
 
-2. module (m or M)- the tooth width measured in mm of pitch diameter per tooth.
+2. module (m or M): the tooth width measured in mm of pitch diameter per tooth.
 
-3. pressure angle (a)- tooth profile shape defined by the angle between the
-circumfrence tangent and the meshed driving force. A high pressure angle gives
-a stronger tooth that is wider at the base. A low pressure angle gives better
-power transmission and less force on the bearings. Common values in order of
-popularity are 20deg, 14.5deg, 25deg.
+3. pressure angle (a): tooth profile shape defined by the angle between the
+   circumfrence tangent and the meshed driving force. A high pressure angle
+   gives a stronger tooth that is wider at the base. A low pressure angle
+   gives better power transmission and less force on the bearings. Common
+   values in order of popularity are 20deg, 14.5deg, 25deg.
 
-Gears need to have the same module and pressure angle to mesh correctly. Note
-however it is also fairly common to use "adjusted profiles" with various
+4. Addendum coefficient (ha): the height/module ratio of the tooth's tip above
+   the pitch diameter (or below for a ring gear). This is not normally
+   specified as the common default is 1.0.
+
+5. Dedendum coefficient (hf): the height/module ratio of the tooth's root
+   below the pitch diameter (or above for a ring gear). This is not normally
+   specified as the common default is 1.25.
+
+6. Gear width (b): the thickness of the gear. This is not always explicitly
+   specified because it doesn't affect many of the important attributes of the
+   gear, but it does affect gear strength and efficiency.
+
+6. Helix angle (B): the angle between the tooth center-line at the
+   pitch-circle and the rotation axis. Note that the helix angle of the tooth
+   changes with radius which is why this is defined for the pitch-circle. This
+   is only specified for helical gears and is 0deg for normal spur gears.
+
+Note that it is also fairly common to use "adjusted profiles" with various
 modifications to the tooth profile for things like reducing tooth-tip loads,
-reduce undercutting during machineing, avoid burrs, add backlash, etc.
+reduce undercutting during machining, avoid burrs, add backlash, etc.
 
-These three parameters give you
+https://drivetrainhub.com/notebooks/gears/geometry/Chapter%202%20-%20Spur%20Gears.html
 
-1. pitch diameter: `D=m*T` the effective diameter of the gear (the
-   diameter where tooth-width equals tooth gap, assuming no additional gap for
-   backlash. The center distance between two meshed gears is half the sum of
-   their pitch diameters.
+These parameters give you important attributes like;
+
+1. pitch diameter: `D=m*T` the effective "wheel" diameter of the gear, where
+   tooth-width equals tooth gap, assuming no additional gap for backlash. The
+   center distance between two meshed gears is half the sum of their pitch
+   diameters.
 
    https://evolventdesign.com/pages/blank-calc?srsltid=AfmBOoqIeC1GeN0xRCCzShE4golEJItWD8LYPrN6MvdKhPSl6ZD1NvbX#google_vignette
    https://en.wikipedia.org/wiki/Involute
 
-2. inner diameter: `Dint=m*(T+2.5)` for an external spur gear, or `Dint= m*(T+2)`
-   for an internal ring gear. Note the teeth stick out "addendum" `1*m` from the
-   pitch line, and have `1.25*m` tooth-width "dedendum" for extra clearance.
+2. base diameter: `Db = D*cos(a)` the effective "spool size" of the gear which
+   defines the length-of-travel along the line of action (the line where gears
+   touch as they rotate) with rotation.
 
-3. outer diameter: `Dext=m*(T+2)` for an external gear, or `Dext=m*(T+2.5)`
-   for an internal gear.
+3. tooth shape: the angle `ay` between the tooth surface and the radius
+   line `Ry` to that surface is `ay = cos(Rb/Ry)`.
+
+2. inner diameter: `Dint=m*(T+2*hf)` (root diameter) for an external spur gear, or `Dint=m*(T-2*ha)`
+   (tip-diameter) for an internal ring gear. Note the teeth stick out an
+   "addendum" `ha*m` from the pitch line.
+
+3. outer diameter: `Dext=m*(T+2*ha)` for an external gear, or `Dext=m*(T-2*hf)`
+   for an internal gear. Note the tooth root's  "dedendum" is cut `hf*m`
+   deeper than the pitch line.
+
+### Gear Meshing
+
+Gears need to have the same module, same pressure angle, and opposite helix
+angle to mesh correctly. Also the dedendum must be larger than the addendum so
+the teeth-tips have suffient clearance. Note that this places no constraints
+on the gear sizes, so provided these tooth-geometry parameters are compatible,
+gears of any size will mesh correctly with gears of any other size.
+
+The gear profile is very forgiving to slight errors in gear placement. Gears
+that are placed slightly too far apart so their pitch-circles don't touch will
+behave exactly the same as gears with a slightly larger pressure angle with
+extra backlash, but the gear ratio is exactly the same.
 
 If meshing gears have a coprime number of teeth, then every tooth of both
-gears will mesh with every tooth of the other gear. This can reduce wear, and
-is called a "hunting tooth" design.
+gears will mesh with every tooth of the other gear. This can reduce and spread
+wear out evenly, and is called a "hunting tooth" design.
 
-Addendum coeficient ha = 1.0
-Dedendum coefficient hf = 1.25
+### Normal vs Transverse parameters
 
+In a helical gear the tooth geometry parameters `m` and `a` can be defined in
+the plane perpendicular to the rotation axis (transverse), or in the plane
+perpendicular to the tooth's helix (normal). For non-helical spur gears
+(B=0deg) these are identical, but as the helix angle increases, the transverse
+angled slice across the tooth's helical profile makes the tooth narrower, with
+a smaller `m` and `a`.
+
+https://drivetrainhub.com/notebooks/gears/geometry/Chapter%203%20-%20Helical%20Gears.html
+
+Traditionally the gear tooth profile was defined by the tooth cutting tool
+profiles, and since the cutting line is along the helix angle, the cutting tool
+profile defined the helical profile, so teeth geometry was specified using
+normal parameters.
+
+However, many important attributes and characteristics of gears depend on the
+transverse profile. Critically the gear diameter depends on the transverse
+module, so if you specify the tooth geometry using normal module, the gear
+diameter changes when you change the helix angle. Also the efficiency and
+forces acting on gears are highly dependent on the transverse pressure angle,
+so many of the equations involved are simplified by using transverse
+parameters.
+
+3D Printing means creating gears with arbitrary modules and pressure angles is
+easy, so it removes the need to specify tooth geometry in the normal plane. So
+we will use transverse m and a unless explicitly specified otherwise.
+
+### Attribute Symbols
+
+There are many different conventions for the symbols used for gear attributes
+and parameters. Most make extensive use of greek symbols, which complicates
+using them in ASCII text formats. We use the following convention which
+attempts to merge the most common conventions, using the closest shaped ASCII
+letter for any greek symbols provided they don't clash. Each symbol is a
+prefix character indicating the attribute type, with zero or more suffixes to
+clarify the specific variant or application of the symbol.
+
+We use these prefixes;
+
+* z is number of teeth
+* m is a module
+* a is a pressure angle
+* B is a helix angle
+* b is a tooth face width
+* h is a tooth height factor
+* s is a tooth thickness factor
+* D is a diameter
+* R is a radius
+* p is a pitch
+* x is a profile shift
+* L is a contact path length
+* E is a contact ratio
+* T is a torque
+* F is a force
+* V is a linear velocity
+* P is a power
+* n is an efficiency ratio
+* u is a friction coefficient
+* w is an angular speed in rad/sec
+* N is an angular speed in rpm
+* j is a backlash angle
+* r is a gear ratio (input/output speed)
+
+and these suffixes;
+
+* no suffix or t for transverse parameters (counter-clockwise direction of rotation)
+* x for axial parameters (upward direction of axis of rotation)
+* r for radial parameters (outwards direction from the axis)
+* n for normal parameters (counter-clockwise direction perpendicular to tooth helix)
+* a is addendum (tooth tip) or front (tooth counter-clockwise side) related
+* f is dedendum (tooth root) or back (tooth clockwise side) related
+* b is base circle related
+* p or no suffix for pitch-circle related
+* h is helix related
+* 1,2 is for gear1,gear2
+* 12 is for a mesh from gear1 to gear2
+* i is an input
+* o is an output
+* min/max/avg are a minimum, maximum, or average
+* sum is a sum.
+
+This gives values like;
+
+* D pitch circle diameter (transverse)
+* Db base circle diameter (transverse)
+* Da addendum diameter (transverse)
+* Df dedendum diameter (transverse)
+* R pitch radius
+* Rb base radius
+* Ra addendum (tip) radius
+* Rf dedendum (root) radius
+* pt transverse pitch
+* pb transverse base pitch
+* pn normal pitch
+* pbn normal base pitch
+* ph helix pitch length
+* px helix axial pitch
+* m is transverse module (tooth profile on the side of gear)
+* mn normal module (tooth profile as cut across the helix)
+* Lt is the transverse contact path length
+* La is the transverse addendum contact path length.
+* Lhavg is the average helix contact length (tooth face contact length).
+* Lhmin  is the minimum helix contact length (tooth face contact length).
+* Lxavg is the average axial contact length (face contact length along the
+width of the gear).
+* Lxmin is the minimum axial contact length (tooth face contact length).
+
+And there are standard relationships between these values like;
+
+* Dp = m*z
+* Db = Dp*cos(a)
+* Rp = pi*z/2
+* Rb = Rp*cos(a)
+* Ra = Rp + ha*m = (z/2+ha)*m
+* Rf = Rp - hf*m = (z/2-hf)*m
+* m = D/z
+* mn = m*cos(B)
+* Bb = atan(Db/Dp*tan(B)) = atan(cos(a)*tan(B))
+* pt = pi*Dp/z = pi*m
+* ph = pi*Dp/tan(B)
+* px = pi*mn*cos(an)/sin(Bb) = pi*mn/sin(B) = pt/tan(B) = pi*m/tan(B) = ph/z
+* pn = pt*cos(B)
+* pb = pi*Db/z = pi*mn = pi*m*cos(a)
+* pbn = pi*D*cos(a)/z = pi*mn*cos(an)
+* an = atan(tan(a)*cos(B))
+* a = atan(tan(an)/cos(B))
+
+### Attribute Units
+
+Traditionally most gear length attributes are specified in mm and angles in
+degrees. We stick to that convention and always use mm for lengths and degrees
+for angles unless explicitly specified. Rotation speeds are normally specified
+in rpm, but using radians per second makes all the equations much simpler so
+we use rad/s and explicitly convert to/from rpm necessary. Note using radians
+for angles would also simplify the equations and be more consistent, but using
+degrees is a very strong convention and they are easier to visualize. For
+forces we use N. These units are around the right scale for most gears, and
+can be summarized and naturally extended to using the following units;
+
+* Length: mm
+* Angle: deg
+* Force: N
+* Speed: rad/s
+* Velocity: mm/s
+* Torque: mN.m
+* Power: mW
 
 ## Planetary Gearbox
+
+TODO: change all of this to use the defined parameter naming convention.
 
 https://en.wikipedia.org/wiki/Epicyclic_gearing
 
@@ -643,7 +828,6 @@ solution has an external ring dedendum of only 18.25mm, so will fit
 in a 21mm case. This means we could increase the gear module and still fit
 within the target 24mm case.
 
-
 ## Gear Efficiency
 
 https://khkgears.net/new/gear_knowledge/gear-nomenclature/gear-efficiency.html
@@ -684,113 +868,6 @@ still having enough contact points for a strong mesh. So you can swap out
 high-speed sliding transverse contact at the ends of the line of action for
 more low-speed sliding axial contact in the middle of the line of action.
 
-### Value symbolic names
-
-These recommendations include helical gears and uses a different scheme for
-the value names. We should standardize on the following;
-
-For symbols, we use these prefixes;
-
-* D is a diameter
-* R is a radius
-* p is a pitch
-* B is a helix angle
-* m is a module
-* a is a pressure angle
-* z is number of teeth
-* s is a tooth thickness factor
-* h is a tooth height factor
-* b is a tooth face width
-* x is a profile shift
-* L is a contact path length
-* E is a contact ratio
-* T is a torque
-* F is a force
-* V is a velocity
-* P is a power
-* n is an efficiency ratio
-* u is a friction coefficient
-* w is an angular velocity in rad/sec
-* N is a rotation speed in rpm
-* j is a backlash angle
-* r is a gear ratio
-
-and these suffixes;
-
-* no suffix or t for transverse parameters (in axial rotation plane)
-* n for normal parameters (in helical tooth profile plane)
-* x for axial parameters (in direction of axis of rotation)
-* r for radial parameters (in direction away from the axis)
-* a is addendum (tip) related
-* f is dedendum (root) related
-* b is base circle related
-* p or no suffix for pitch-circle related
-* h is helix related
-* 1,2 is for gear1,gear2
-* 12 is for a mesh from gear1 to gear2
-
-This gives values like;
-
-* D pitch circle diameter (transverse)
-* Db base circle diameter (transverse)
-* Da addendum diameter (transverse)
-* Df dedendum diameter (transverse)
-* R pitch radius
-* Rb base radius
-* Ra addendum (tip) radius
-* Rf dedendum (root) radius
-* pt transverse pitch
-* pb transverse base pitch
-* pn normal pitch
-* pbn normal base pitch
-* ph helix pitch length
-* px helix axial pitch
-* m is transverse module (tooth profile on the side of gear)
-* mn normal module (tooth profile as cut across the helix)
-* Lt is the transverse contact path length
-* La is the transverse addendum contact path length.
-* Lhavg is the average helix contact length (tooth face contact length).
-* Lhmin  is the minimum helix contact length (tooth face contact length).
-* Lxavg is the average axial contact length (face contact length along the
-width of the gear).
-* Lxmin is the minimum axial contact length (tooth face contact length).
-
-And there are relationships between these values like;
-
-* Dp = m*z
-* Db = Dp*cos(a)
-* Rp = pi*z/2
-* Rb = Rp*cos(a)
-* Ra = Rp + ha*m = (z/2+ha)*m
-* Rf = Rp - hf*m = (z/2-hf)*m
-* m = D/z
-* mn = m*cos(B)
-* Bb = atan(Db/Dp*tan(B)) = atan(cos(a)*tan(B))
-* pt = pi*Dp/z = pi*m
-* ph = pi*Dp/tan(B)
-* px = pi*mn*cos(an)/sin(Bb) = pi*mn/sin(B) = pt/tan(B) = pi*m/tan(B) = ph/z
-* pn = pt*cos(B)
-* pb = pi*Db/z = pi*mn = pi*m*cos(a)
-* pbn = pi*D*cos(a)/z = pi*mn*cos(an)
-* an = atan(tan(a)*cos(B))
-* a = atan(tan(an)/cos(B))
-
-Note helix angle changes with radius, so is less at the base circle than
-it is at the pitch circle.
-
-
-### Helical gears
-
-"normal" typically refers to parameters measured perpendicular to the tooth
-helix, and "transverse" to parameters measured perpendicular to the axis of
-rotation. This is because tooth profile cutting tools are designed for
-standard module sizes and cut the "normal" profile. However, for 3D printing
-we are not constrained by cutting tools, and it's easier to design everything
-using the transverse profile, because otherwise gear diameter changes whenever
-the helix angle is changed.
-
-https://drivetrainhub.com/notebooks/gears/geometry/Chapter%203%20-%20Helical%20Gears.html
-
 ### Contact ratio
 
 Transverse contact ratio is average number of teeth in contact over the path of action
@@ -799,14 +876,15 @@ line.
 https://drivetrainhub.com/notebooks/gears/geometry/Chapter%203%20-%20Helical%20Gears.html#Contact
 https://www.marplesgears.com/2019/02/contact-ratio-of-gears/
 
-CR = LA/Pb
-Lt = sqrt(Ra1^2 - Rb1^2) + sqrt(Ra2^2 - Rb2^2) - (R1+R2)*sin(a0)
+Et = Lt/Pb
+Lt = sqrt(Ra1^2 - Rb1^2) + sqrt(Ra2^2 - Rb2^2) - (R1+R2)*sin(a)
+Rb = Rp*cos(a)
 Pb = 2*Rb*pi/z
 
 Where
 
-CR is the contact ratio
-LA is the line of action length.
+Et is the transverse contact ratio
+Lt is the transverse line of action length.
 Pb is the base pitch (distance between teeth at the base circle)
 Ra1 is the addendum radius of gear 1
 Rb1 is the base radius of gear1
@@ -815,32 +893,5 @@ Rb2 is the base radius of gear 2
 R1 is the pitch circle radius of gear 1
 R2 is the pitch circle radius of gear 2
 B is helix angle
-
 a is the transverse pressure angle of the tooth profile.
-an is normal pressure angle of tooth profile.
-
-
-Dp
-Db
-
-Pb is base pitch
-
-Rb = Rp*cos(a)
-
-Rb is base circle radius = Rp*cos(at)
-Rp is pitch circle radius
-Ra is tip cicle radius
-Rf
-
-ha = addendum coeficient = 1.0
-hf = dedendum coeficient = 1.25
-
-hw = ha1 + ha2
-
 hw is working height (height of contacted portion of teeth).
-ha1 is addendum height of gear1
-ha2 is addendum height of gear2
-
-### Profile shifting
-
-https://drivetrainhub.com/notebooks/gears/geometry/Chapter%202%20-%20Spur%20Gears.html
