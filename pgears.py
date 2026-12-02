@@ -217,6 +217,13 @@ m_stdII = [
     0.15, 0.25, 0.35, 0.45, 0.55, 0.7, 0.75, 0.9, 1.125, 1.1375, 1.75, 2.25,
     2.75, 3.5, 4.5, 5.5, 7.0, 9.0]
 
+# The standard pressure angle.
+a_std = 20.0
+
+# The standard addendum and dedendum ratios.
+ha_std = 1.0
+hf_std = 1.25
+
 # These are the module-wide default gear dimension limits;.
 #
 # * Tmin, Tmax, Smin: min and max, and special sun-min gear teeth limits.
@@ -252,10 +259,10 @@ def ffloor(v, n=0):
   m = 10**n
   return floor(v*m)/m
 
-def gearstr(name, T, m=1.0):
+def gearstr(name, T, m=1.0, ha=1.0, hf=1.25):
   """stringify a gear."""
   D = T*m
-  return f'{name}({T=}, {D=:.3f}mm {m=:.3f}mm)'
+  return f'{name}({T=} {D=:.3f}mm {m=:.3f}mm)'
 
 
 def intD(T, m=1.0, ring=False, ha=1.0, hf=1.25):
@@ -568,6 +575,10 @@ class SRPGears(SRGears, PGears):
   @property
   def R(self):
     return self.R1 * self.R2
+
+  def __str__(self):
+    prefix = super().__str__()
+    return prefix.replace('\n', f' R1={self.R1:.3f}, R2={self.R2:.3f},\n', count=1)
 
 
 class SRIGears(SRPGears):
