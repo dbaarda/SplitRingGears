@@ -140,6 +140,7 @@ We use these prefixes;
 * x is a profile shift
 * L is a contact path length
 * E is a contact ratio
+* C is a tooth face contact line length
 * T is a torque
 * F is a force
 * V is a linear velocity
