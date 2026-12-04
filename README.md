@@ -10,34 +10,45 @@ for small/light gearboxes with very high ratios and low backlash.
 
 https://en.m.wikipedia.org/wiki/Involute_gear
 
-Involute gears have 3 primary attributes, and a few secondary attributes, that define the gear;
+Involute gears have several attributes to fully define the gear geometry, but
+many of them have common defaults or only only need to be specified for
+paticular types of gears;
 
-1. teeth (T or z): the number of teeth around the full circumferance.
+1. Gear type(spur, ring, bevel, worm, etc): there are many gear variants for
+   special cases. We will focus on parallel-shaft spur and ring gears.
 
-2. module (m or M): the tooth width measured in mm of pitch diameter per tooth.
+2. Teeth type(straight, helical, herringbone, spiral, etc): Like gear type,
+   there are many special variants of teeth types, and many of them are only
+   applicable to particular gear types. We will focus on straight, helical,
+   and herringbone teeth.
 
-3. pressure angle (a): tooth profile shape defined by the angle between the
+3. Number of teeth (T or z): the number of teeth around the full circumferance.
+
+4. Module (m or M): the tooth width measured in mm of pitch diameter per tooth.
+
+5. Pressure angle (a): tooth profile shape defined by the angle between the
    circumfrence tangent and the meshed driving force. A high pressure angle
    gives a stronger tooth that is wider at the base. A low pressure angle
    gives better power transmission and less force on the bearings. Common
    values in order of popularity are 20deg, 14.5deg, 25deg.
 
-4. Addendum coefficient (ha): the height/module ratio of the tooth's tip above
+6. Addendum coefficient (ha): the height/module ratio of the tooth's tip above
    the pitch diameter (or below for a ring gear). This is not normally
    specified as the common default is 1.0.
 
-5. Dedendum coefficient (hf): the height/module ratio of the tooth's root
+7. Dedendum coefficient (hf): the height/module ratio of the tooth's root
    below the pitch diameter (or above for a ring gear). This is not normally
    specified as the common default is 1.25.
 
-6. Gear width (b): the thickness of the gear. This is not always explicitly
+8. Gear width (b): the thickness of the gear. This is not always explicitly
    specified because it doesn't affect many of the important attributes of the
    gear, but it does affect gear strength and efficiency.
 
-6. Helix angle (B): the angle between the tooth center-line at the
-   pitch-circle and the rotation axis. Note that the helix angle of the tooth
-   changes with radius which is why this is defined for the pitch-circle. This
-   is only specified for helical gears and is 0deg for normal spur gears.
+9. Helix angle (B): the angle between the tooth center-line at the
+   pitch-circle and the rotation axis. Note that the helix angle of
+   the tooth changes with radius which is why this is defined for the
+   pitch-circle. This is only specified for helical gears and is 0deg for
+   normal spur gears.
 
 Note that it is also fairly common to use "adjusted profiles" with various
 modifications to the tooth profile for things like reducing tooth-tip loads,
@@ -115,6 +126,28 @@ parameters.
 easy, so it removes the need to specify tooth geometry in the normal plane. So
 we will use transverse m and a unless explicitly specified otherwise.
 
+### Value Directions
+
+Values for torques, forces, and angles are directional relative to a frame of
+reference. The frame of reference we use is looking down on the gears spinning
+with their axis pointing up, and use the right-hand-rule for defining how the
+different directions are related;
+
+* all angles are +ve counter-clockwise with their axis +ve direction pointing
+  at the viewpoint.
+* Axial directions are +ve up.
+* Radial directions are +ve away from the axis.
+* Transverse directions are +ve counter-clockwise.
+
+The exception is tooth-height offsets, which are always +ve towards the tooth
+tip for both spur and ring gears.
+
+Note: It might be worth changing the definition of direction for tooth-height
+offsets so they they are also +ve in the radial direction. This could simplify
+some things, and would remove the need for a special attribute to identify
+ring vs spur gears. Instead a ring gear would be any gear where ha < 0 < hf,
+and a spur gear would be one where hf < 0 < ha.
+
 ### Attribute Symbols
 
 There are many different conventions for the symbols used for gear attributes
@@ -137,6 +170,7 @@ We use these prefixes;
 * D is a diameter
 * R is a radius
 * p is a pitch
+* c is a center-distance
 * x is a profile shift
 * L is a contact path length
 * E is a contact ratio
@@ -151,6 +185,7 @@ We use these prefixes;
 * N is an angular speed in rpm
 * j is a backlash angle
 * r is a gear ratio (input/output speed)
+* d is a delta or change (placed before another type of prefix).
 
 and these suffixes;
 
@@ -158,6 +193,7 @@ and these suffixes;
 * x for axial parameters (upward direction of axis of rotation)
 * r for radial parameters (outwards direction from the axis)
 * n for normal parameters (counter-clockwise direction perpendicular to tooth helix)
+* O for angle parameters (counter-clockwise)
 * a is addendum (tooth tip) or front (tooth counter-clockwise side) related
 * f is dedendum (tooth root) or back (tooth clockwise side) related
 * b is base circle related
@@ -195,6 +231,7 @@ This gives values like;
 * Lxavg is the average axial contact length (face contact length along the
 width of the gear).
 * Lxmin is the minimum axial contact length (tooth face contact length).
+* dc is a change in center offset.
 
 And there are standard relationships between these values like;
 
@@ -235,6 +272,11 @@ can be summarized and naturally extended to using the following units;
 * Velocity: mm/s
 * Torque: mN.m
 * Power: mW
+
+Note: It might be worth switching to using rad for all angles internally, and
+convert to/from deg for angles and to/from rpm at the UI level. This would
+simplify some things internally.
+
 
 ## Planetary Gearbox
 
@@ -797,7 +839,7 @@ including the case it was closer to 34mm diameter.
 The second printed gearbox used the same settings, but tweaked the design to
 be a bit smaller.
 
-### Geabox 3
+### Gearbox 3
 
 ![Gearbox3 printed](photos/SR003_plate.jpg) ![Gearbox3 weight](photos/SR003_weight.jpg)
 ![Gearbox3 height](photos/SR003_height.jpg) ![Gearbox3 width](photos/SR003_width.jpg)
@@ -828,6 +870,62 @@ least 8 teeth while requiring sun1 not be larger than planet1. Note this
 solution has an external ring dedendum of only 18.25mm, so will fit
 in a 21mm case. This means we could increase the gear module and still fit
 within the target 24mm case.
+
+## Gear Backlash
+
+Backlash is the "slop" in the gear meshes, and is usually as the angle of play
+at the output in arc-minutes (1/60deg). High precision gearboxes have around
+0-3 arcminutes.
+
+Backlash angle `jO` in a mesh between gears comes mostly from two different sources;
+
+1. Gear tooth offsets: where the tooth face is shaved/worn down by `jn` mm
+   (distance normal to tooth face).
+2. Center distance offsets: where the gear centers are placed/pushed slightly
+   `dc` too far apart.
+
+These two sources can be translated into a transverse distance at the pitch
+circle `jt`, which can be then translated into an angle `jO`;
+
+```python
+# jt contribution from jn tooth face offset.
+jtn = jn*sqrt(1 - (sin(a)*cos(B))^2)/(cos(a)*cos(B))
+
+# jt contribution from dc center offset.
+jtc = 2*dc*tan()
+
+# Total jt 
+jt = jtn + jtc
+
+# converted angular rotation in radians;
+jO = jt/Rp
+```
+
+Note that backlash in early stages of a gearbox gets divided by the gear ratio
+in the later stages to translate it into backlash at the output.
+
+
+For planetary gears, center offset of a planet away from the ring means an
+equal and opposite offset towards the planet. This means an increase in center
+offset backlash between the ring and planet causes a decrease in offset
+backlash between the planet and the sun. Similarly a center offset increase
+between the sun and a planet causes a center offset decrease for the opposing
+planets. Note that because everything is contained within the ring, any center
+offset requires that there be some existing "free space" backlash from gear
+tooth offsets or deliberatly applied center offsets. This means center-offset
+backlash is significantly reduced (eliminated?) for planetary gears (unless
+deliberatly applied).
+
+Additionally, backlash of any type between the sun and multiple planets, and
+the multiple planets and the ring, is constrained to the minimum of the
+backlash for each individual planet. This tends to have a
+statistical-reduction affect on the overal backlash, with planets with
+bad/uneven backlash at a particular mesh point being "covered" by the other
+planets.
+
+Together these affects combine to significantly reduce backlash for planetary
+gears compared to other gear arrangements.
+
 
 ## Gear Efficiency
 
@@ -869,6 +967,10 @@ still having enough contact points for a strong mesh. So you can swap out
 high-speed sliding transverse contact at the ends of the line of action for
 more low-speed sliding axial contact in the middle of the line of action.
 
+### Efficiency formulas
+
+
+
 ### Contact ratio
 
 Transverse contact ratio is average number of teeth in contact over the path of action
@@ -896,3 +998,5 @@ R2 is the pitch circle radius of gear 2
 B is helix angle
 a is the transverse pressure angle of the tooth profile.
 hw is working height (height of contacted portion of teeth).
+
+
